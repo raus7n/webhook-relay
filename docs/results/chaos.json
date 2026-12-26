@@ -1,0 +1,31 @@
+{
+  "recovery_enabled": true,
+  "events_accepted": 9000,
+  "events_lost": 0,
+  "events_never_accepted_but_delivered": 0,
+  "kill_9": {
+    "worker": 15,
+    "api": 3,
+    "redis_wipes": 3
+  },
+  "in_flight_when_worker_died_and_recovered": 77,
+  "deliberate_repeat_posts": 450,
+  "failed_posts_retried_by_producer": 808,
+  "keys_that_got_two_event_ids": 0,
+  "receiver": {
+    "http_requests": 10062,
+    "errors_injected": 994,
+    "bad_signatures": 0,
+    "events_processed": 9000,
+    "repeats_dropped_by_webhook_id": 68
+  },
+  "dead_letters": 0,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "python": "3.13.18",
+    "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "fsync": "on",
+    "synchronous_commit": "on"
+  }
+}

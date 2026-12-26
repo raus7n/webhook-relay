@@ -1,0 +1,38 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "python": "3.13.18",
+    "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "fsync": "on",
+    "synchronous_commit": "on"
+  },
+  "ingest_single": {
+    "events": 17888,
+    "events_per_second": 1784,
+    "request_p50_ms": 35.2,
+    "request_p99_ms": 73.3
+  },
+  "ingest_batch_of_100": {
+    "events": 111500,
+    "events_per_second": 22174,
+    "request_p50_ms": 35.6,
+    "request_p99_ms": 85.0
+  },
+  "delivery": {
+    "workers": 2,
+    "events": 129388,
+    "events_per_second": 7741,
+    "events_per_second_measured_by_receiver": 7695,
+    "delivered_on_first_attempt": 129388,
+    "http_requests_seen_by_receiver": 129388,
+    "bad_signatures": 0
+  },
+  "end_to_end_latency": {
+    "rate": 500,
+    "events": 5000,
+    "p50_ms": 7.0,
+    "p95_ms": 10.9,
+    "p99_ms": 12.4
+  }
+}

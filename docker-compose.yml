@@ -1,0 +1,64 @@
+# Local demo. Keys and passwords here are for development only; never reuse them.
+x-relay: &relay
+  build: .
+  image: webhook-relay
+  environment: &env
+    RELAY_DATABASE_URL: postgresql://relay:relay@postgres:5432/relay
+    RELAY_REDIS_URL: redis://redis:6379/0
+    RELAY_API_KEYS: dev-api-key
+    RELAY_ENCRYPTION_KEYS: ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE=
+    # Let the demo deliver to the `receiver` container. Leave these unset in production.
+    RELAY_ALLOW_HTTP: "true"
+    RELAY_ALLOW_PRIVATE_NETWORKS: "true"
+
+services:
+  postgres:
+    image: postgres:17
+    environment: {POSTGRES_USER: relay, POSTGRES_PASSWORD: relay, POSTGRES_DB: relay}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U relay]
+      interval: 2s
+      retries: 20
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      retries: 20
+
+  migrate:
+    <<: *relay
+    command: [migrate]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *relay
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    depends_on: &ready
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  worker:
+    <<: *relay
+    command: [worker]
+    environment:
+      <<: *env
+      RELAY_METRICS_PORT: "9100"
+    restart: unless-stopped
+    stop_grace_period: 20s  # longer than request timeout + 5 s, so requests can finish
+    deploy: {replicas: 3}
+    depends_on: *ready
+
+  receiver:  # a sample client that checks signatures and deduplicates
+    <<: *relay
+    entrypoint: [uvicorn, examples.receiver:app, --host, 0.0.0.0, --port, "9000"]
+    command: []
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+
+volumes:
+  pgdata:
